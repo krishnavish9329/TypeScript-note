@@ -1,6 +1,6 @@
 # TypeScript Notes – Complete Beginner Guide
 
-A beginner-friendly TypeScript learning guide covering basic concepts, data types, compiler configuration, type inference, type annotations, arrays, tuples, enums, union and intersection types, and functions.
+A beginner-friendly TypeScript learning guide covering basic concepts, data types, compiler configuration, type inference, type annotations, arrays, tuples, enums, union and intersection types, functions, object types, interfaces, type narrowing, generics, and utility types.
 
 ---
 
@@ -987,8 +987,15 @@ sendMessage((message) => {
 - [x] Anonymous Functions
 - [x] Callback Functions
 - [x] Callback Type Aliases
+- [x] Function Overloads
+- [x] Object Types
+- [x] Interfaces
+- [x] Type Narrowing (`typeof`, `instanceof`, `in`)
+- [x] `keyof` Operator
+- [x] Generics
+- [x] Utility Types: `Partial`, `Pick`, and `Omit`
 
-**More topics to learn:** Generics, Advanced Type Narrowing, Utility Types, Classes, Modules, Type Assertions, Literal Types, Type Guards, and Advanced TypeScript.
+**More topics to learn:** Declaration Files (`.d.ts`), Advanced Utility Types, Classes, Modules, Type Assertions, Literal Types, Type Guards, and Advanced TypeScript.
 
 ---
 
@@ -997,3 +1004,655 @@ sendMessage((message) => {
 **Language:** TypeScript
 
 **Level:** Beginner
+
+
+---
+
+# 17. Function Overloads in TypeScript
+
+**Function Overloading** allows you to define multiple signatures for the same function. This lets a function accept different combinations of parameters and provide specific return types based on the arguments passed to it.
+
+### In Simple Words
+
+One function can behave differently depending on the arguments passed to it.
+
+### Basic Example
+
+```typescript
+function getValue(value: string | number): string | number {
+    return value;
+}
+
+const result = getValue(100);
+```
+
+### Understanding the Three Parts of Function Overloads
+
+1. **Overload signatures** define the supported ways to call the function.
+2. **Implementation signature** contains the actual function body and handles the supported cases.
+3. The implementation signature is not directly available as a public call signature.
+
+```typescript
+// 1. Overload signature
+function add(a: number, b: number): number;
+
+// 2. Another overload signature
+function add(a: string, b: string): string;
+
+// 3. Implementation signature
+function add(
+    a: number | string,
+    b: number | string
+): number | string {
+    if (typeof a === "number" && typeof b === "number") {
+        return a + b;
+    }
+
+    if (typeof a === "string" && typeof b === "string") {
+        return a + b;
+    }
+
+    throw new Error("Invalid arguments");
+}
+
+const sum = add(10, 20);          // number
+const message = add("Hello ", "TS"); // string
+```
+
+### Interview Definition
+
+"Function overloading in TypeScript allows us to define multiple function signatures for a single function implementation. It enables a function to accept different parameter combinations while providing specific return types based on the arguments passed."
+
+---
+
+# 18. Object Types in TypeScript
+
+An object stores data in key-value pairs. TypeScript allows us to define the structure of an object and specify the data type of each property.
+
+### Object Type Syntax
+
+```typescript
+let variableName: {
+    property1: type;
+    property2: type;
+};
+```
+
+### Example
+
+```typescript
+let user: {
+    name: string;
+    age: number;
+    email: string;
+} = {
+    name: "Krishna",
+    age: 23,
+    email: "krishna@gmail.com"
+};
+```
+
+### Optional Properties (`?`)
+
+Use `?` when an object property is not required.
+
+```typescript
+type User = {
+    id: number;
+    name: string;
+    phone?: number;
+};
+
+const user: User = {
+    id: 1,
+    name: "Krishna"
+};
+```
+
+### Readonly Properties
+
+The `readonly` keyword prevents a property from being reassigned after the object is created.
+
+```typescript
+type User = {
+    readonly id: number;
+    name: string;
+};
+
+const user: User = {
+    id: 101,
+    name: "Krishna"
+};
+
+user.name = "Rahul"; // Allowed
+// user.id = 102;    // Error
+```
+
+### Index Signature (Dynamic Object Properties)
+
+An index signature allows an object to have dynamic property names when you do not know all property names in advance, but you know the type of their values.
+
+```typescript
+type Scores = {
+    [subject: string]: number;
+};
+
+const studentScores: Scores = {
+    Maths: 90,
+    English: 85,
+    Science: 95
+};
+```
+
+### Extending Object Types with Interfaces
+
+You can reuse one interface inside another using `extends`.
+
+```typescript
+interface Person {
+    name: string;
+    age: number;
+}
+
+interface Employee extends Person {
+    employeeId: number;
+    department: string;
+}
+
+const employee: Employee = {
+    name: "Krishna",
+    age: 23,
+    employeeId: 101,
+    department: "Development"
+};
+
+// Employee also contains the name and age properties from Person.
+```
+
+### Combining Object Types with Intersection (`&`)
+
+You can combine multiple types using the intersection operator.
+
+```typescript
+type Person = {
+    name: string;
+};
+
+type Employee = {
+    employeeId: number;
+};
+
+type Developer = Person & Employee;
+
+const developer: Developer = {
+    name: "Krishna",
+    employeeId: 101
+};
+```
+
+---
+
+# 19. What is an Interface in TypeScript?
+
+An **interface** defines the structure of an object. It specifies which properties an object should have and the types of those properties.
+
+An interface can describe:
+- Required properties.
+- Optional properties.
+- Readonly properties.
+- Nested objects.
+- Function structures.
+- Dynamic properties through index signatures.
+
+### Basic Interface
+
+```typescript
+interface User {
+    id: number;
+    name: string;
+    email: string;
+}
+
+const user: User = {
+    id: 1,
+    name: "Krishna",
+    email: "krishna@gmail.com"
+};
+```
+
+### Optional and Readonly Properties
+
+```typescript
+interface User {
+    readonly id: number;
+    name: string;
+    phone?: number;
+}
+
+const user: User = {
+    id: 101,
+    name: "Krishna"
+};
+
+// user.id = 102; // Error: id is readonly
+user.name = "Rahul"; // Allowed
+```
+
+### Interface Inheritance (`extends`)
+
+An interface can extend one or more interfaces and reuse their properties.
+
+```typescript
+interface Person {
+    name: string;
+}
+
+interface Employee {
+    salary: number;
+}
+
+interface Developer extends Person, Employee {
+    skills: string[];
+}
+
+const developer: Developer = {
+    name: "Krishna",
+    salary: 50000,
+    skills: ["JavaScript", "React", "TypeScript"]
+};
+```
+
+### Interface Declaration Merging
+
+TypeScript allows multiple declarations with the same interface name to be merged into one interface.
+
+```typescript
+interface User {
+    name: string;
+}
+
+interface User {
+    age: number;
+}
+
+const user: User = {
+    name: "Krishna",
+    age: 23
+};
+```
+
+### Interfaces with Functions
+
+An interface can describe the structure of a function.
+
+```typescript
+interface Calculator {
+    (a: number, b: number): number;
+}
+
+const add: Calculator = (a, b) => {
+    return a + b;
+};
+
+console.log(add(10, 20)); // 30
+```
+
+### Index Signature in an Interface
+
+An index signature allows an object to have dynamic property names when the value type is known.
+
+```typescript
+interface Marks {
+    [key: string]: number;
+}
+
+let studentMarks: Marks = {
+    Krishna: 85,
+    Rahul: 90,
+    Amit: 78
+};
+
+console.log(studentMarks);
+```
+
+---
+
+# 20. Type Narrowing in TypeScript
+
+**Type Narrowing** means reducing a variable's possible types to a more specific type using conditions or checks.
+
+For example, if a variable can be either a string or a number, TypeScript needs to know which type it is before allowing type-specific operations.
+
+### Example Using `typeof`
+
+```typescript
+let value: string | number = "Krishna";
+
+if (typeof value === "string") {
+    console.log(value.toUpperCase());
+} else {
+    console.log(value.toFixed(2));
+}
+```
+
+### Common Type-Narrowing Techniques
+
+#### 1. `typeof`
+
+Use `typeof` to check primitive types such as `string`, `number`, and `boolean`.
+
+```typescript
+function printValue(value: string | number) {
+    if (typeof value === "string") {
+        console.log(value.toUpperCase());
+    } else {
+        console.log(value.toFixed(2));
+    }
+}
+```
+
+#### 2. `instanceof`
+
+Use `instanceof` to check whether an object belongs to a particular class.
+
+```typescript
+class Car {
+    drive() {
+        console.log("Car is driving");
+    }
+}
+
+class Bike {
+    ride() {
+        console.log("Bike is riding");
+    }
+}
+
+function startVehicle(vehicle: Car | Bike) {
+    if (vehicle instanceof Car) {
+        vehicle.drive();
+    } else {
+        vehicle.ride();
+    }
+}
+
+startVehicle(new Car());
+startVehicle(new Bike());
+```
+
+#### 3. `in`
+
+Use the `in` operator to check whether an object contains a particular property.
+
+```typescript
+type Admin = {
+    name: string;
+    permissions: string[];
+};
+
+type Employee = {
+    name: string;
+    department: string;
+};
+
+function getDetails(user: Admin | Employee) {
+    if ("permissions" in user) {
+        console.log(user.permissions);
+    } else {
+        console.log(user.department);
+    }
+}
+
+getDetails({
+    name: "Krishna",
+    permissions: ["read", "write"]
+});
+```
+
+### Interview Definition
+
+"Type Narrowing is a TypeScript feature that allows the compiler to determine a more specific type of a variable within a particular code block using runtime checks such as `typeof`, `instanceof`, `in`, and equality checks."
+
+---
+
+# 21. `keyof` Operator in TypeScript
+
+The `keyof` operator extracts the property names (keys) of an object type and creates a union of those keys.
+
+### In Simple Words
+
+`keyof` gives us all the allowed property names of an object as a TypeScript type.
+
+### Example
+
+```typescript
+interface User {
+    name: string;
+    age: number;
+    email: string;
+}
+
+type UserKeys = keyof User;
+
+let key: UserKeys;
+
+key = "name";  // Valid
+key = "age";   // Valid
+key = "email"; // Valid
+// key = "phone"; // Error
+```
+
+Here, `UserKeys` is equivalent to:
+
+```typescript
+type UserKeys = "name" | "age" | "email";
+```
+
+---
+
+# 22. Generics in TypeScript
+
+**Generics** allow us to create reusable functions, classes, and types that work with different data types while maintaining type safety.
+
+### In Simple Words
+
+Instead of writing separate functions for strings, numbers, and booleans, we can write one generic function that works with all of them.
+
+### Basic Generic Function
+
+```typescript
+function getValue<T>(value: T): T {
+    return value;
+}
+
+const name = getValue<string>("Krishna");
+const age = getValue<number>(25);
+const isActive = getValue<boolean>(true);
+
+console.log(name);     // Krishna
+console.log(age);      // 25
+console.log(isActive); // true
+```
+
+`T` is a type parameter. TypeScript uses it to keep track of the type passed to the function.
+
+### Generics with Arrays
+
+Suppose you want a function that returns the first element of an array.
+
+**Without Generics:**
+
+```typescript
+function getFirst(items: any[]): any {
+    return items[0];
+}
+```
+
+Problem: `any` removes useful type checking.
+
+**With Generics:**
+
+```typescript
+function getFirst<T>(items: T[]): T {
+    return items[0];
+}
+
+const firstName = getFirst(["Krishna", "Rahul"]);
+const firstNumber = getFirst([10, 20, 30]);
+```
+
+### Multiple Generic Parameters
+
+You can use more than one generic type parameter.
+
+```typescript
+function pair<T, U>(first: T, second: U): [T, U] {
+    return [first, second];
+}
+
+const result = pair("Krishna", 25); // ["Krishna", 25]
+```
+
+### Generics with Interfaces
+
+```typescript
+interface ApiResponse<T> {
+    success: boolean;
+    data: T;
+    message: string;
+}
+
+interface User {
+    id: number;
+    name: string;
+}
+
+interface Product {
+    id: number;
+    price: number;
+}
+
+const userResponse: ApiResponse<User> = {
+    success: true,
+    data: {
+        id: 101,
+        name: "Krishna"
+    },
+    message: "User fetched successfully"
+};
+
+const productResponse: ApiResponse<Product> = {
+    success: true,
+    data: {
+        id: 201,
+        price: 1500
+    },
+    message: "Product fetched successfully"
+};
+```
+
+### Generics with Type Aliases
+
+```typescript
+type Result<T> = {
+    data: T;
+    loading: boolean;
+    error: string | null;
+};
+
+type UserResult = Result<User>;
+type ProductResult = Result<Product>;
+```
+
+---
+
+# 23. Utility Type: `Partial<T>`
+
+`Partial<T>` makes all properties of a type optional.
+
+### Example
+
+```typescript
+interface User {
+    id: number;
+    name: string;
+    email: string;
+}
+
+type UpdateUser = Partial<User>;
+```
+
+`UpdateUser` is equivalent to:
+
+```typescript
+type UpdateUser = {
+    id?: number;
+    name?: string;
+    email?: string;
+};
+```
+
+This is useful when updating only some properties of an existing object.
+
+---
+
+# 24. Utility Type: `Pick<T, K>`
+
+`Pick` selects specific properties from an existing type.
+
+### Example
+
+```typescript
+interface User {
+    id: number;
+    name: string;
+    email: string;
+    password: string;
+}
+
+type UserProfile = Pick<User, "id" | "name">;
+```
+
+`UserProfile` becomes:
+
+```typescript
+type UserProfile = {
+    id: number;
+    name: string;
+};
+```
+
+---
+
+# 25. Utility Type: `Omit<T, K>`
+
+`Omit` does the opposite of `Pick`. It removes selected properties from an existing type.
+
+### Example
+
+```typescript
+interface User {
+    id: number;
+    name: string;
+    email: string;
+    password: string;
+}
+
+type PublicUser = Omit<User, "password">;
+```
+
+`PublicUser` becomes:
+
+```typescript
+type PublicUser = {
+    id: number;
+    name: string;
+    email: string;
+};
+```
+
+---
+
+# 26. Declaration Files (`.d.ts`) in TypeScript
+
+This topic was listed in the update text, but no explanation or example was included there. Detailed notes still need to be added.
