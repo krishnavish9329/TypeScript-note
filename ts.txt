@@ -725,3 +725,153 @@
 	key = "age";   // Valid
 	key = "email"; // Valid
 	// key = "phone"; // Error   // same as   type UserKeys = "name" | "age" | "email";
+
+
+
+(22)Generics
+	Generics allow us to create reusable functions, classes, and types that work with different data types while maintaining type safety.
+	In simple words:
+	Instead of writing separate functions for string, number, and boolean, we can write one generic function that works with all of them.
+
+	function functionName<T>(value: T): T {
+	  return value;
+	}
+
+	ex
+
+
+	function getValue<T>(value: T): T {
+	  return value;
+	}
+
+	const name = getValue<string>("Krishna");
+	const age = getValue<number>(25);
+	const isActive = getValue<boolean>(true);
+
+	console.log(name); //Krishna
+	console.log(age); // 25
+	console.log(isActive); //true
+
+	Generics with Arrays:Suppose you want a function that returns the first element of an array.
+		without generics 
+
+			function getFirst(items: any[]): any {
+			  return items[0];
+			}  //Problem: any removes useful type checking.
+
+		with generics 
+
+			function getFirst<T>(items: T[]): T {
+			  return items[0];
+			}
+
+			const firstName = getFirst(["Krishna", "Rahul"]);
+			const firstNumber = getFirst([10, 20, 30]);
+
+	Multiple Generic Parameters:You can use more than one generic type parameter
+		function pair<T, U>(first: T, second: U): [T, U] {
+		  return [first, second];
+		}
+		const result = pair("Krishna", 25);  // ["Krishna", 25]
+
+	Generics with Interfaces : You can also use Generics with interfaces.
+
+		interface ApiResponse<T> {
+		  success: boolean;
+		  data: T;
+		  message: string;
+		}
+
+		interface User {
+		  id: number;
+		  name: string;
+		}
+
+		interface Product {
+		  id: number;
+		  price: number;
+		}
+
+		const userResponse: ApiResponse<User> = {
+		  success: true,
+		  data: {
+		    id: 101,
+		    name: "Krishna"
+		  },
+		  message: "User fetched successfully"
+		};
+
+		const productResponse: ApiResponse<Product> = {
+		  success: true,
+		  data: {
+		    id: 201,
+		    price: 1500
+		  },
+		  message: "Product fetched successfully"
+		};
+
+	Generics with Type Aliases
+		type Result<T> = {
+		  data: T;
+		  loading: boolean;
+		  error: string | null;
+		};
+  
+		type UserResult = Result<User>;
+		type ProductResult = Result<Product>;
+
+
+(23)Partial
+	Partial<T> makes all properties optional.
+		interface User {
+		  id: number;
+		  name: string;
+		  email: string;
+		}
+		type UpdateUser = Partial<User>;
+
+		Now UpdateUser is equivalent to:
+
+		type UpdateUser = {
+		  id?: number;
+		  name?: string;
+		  email?: string;
+		};
+
+(24)Pick<T, K>
+	Pick selects specific properties from an existing type.
+
+		interface User {
+		  id: number;
+		  name: string;
+		  email: string;
+		  password: string;
+		}
+		type UserProfile = Pick<User, "id" | "name">;
+
+		UserProfile becomes
+		type UserProfile = {
+		  id: number;
+		  name: string;
+		};
+
+(25)Omit<T, K>
+	Omit does the opposite of Pick. It removes selected properties from an existing type.
+
+		interface User {
+		  id: number;
+		  name: string;
+		  email: string;
+		  password: string;
+		}
+		type PublicUser = Omit<User, "password">;
+
+		PublicUser becomes:
+		type PublicUser = {
+		  id: number;
+		  name: string;
+		  email: string;
+		};
+
+(26)Declaration Files (.d.ts) in TypeScript:
+	
